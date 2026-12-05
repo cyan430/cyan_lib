@@ -1,0 +1,21 @@
+AGENTS.md
+
+# 编译产物 / 临时目录
+tmp/
+build/
+out/
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# IDE / 编辑器
+.vs/
+.idea/
+.vscode/
+*.user
+
+# 系统文件
+Thumbs.db
+.DS_Store

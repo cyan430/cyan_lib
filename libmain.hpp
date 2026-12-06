@@ -1,5 +1,6 @@
 #include<bits/stdc++.h>
 #include"ansiopen.hpp"
+#include"FastIO.hpp"
 using namespace std;
 #define cll long long
 #if defined(__GNUC__)

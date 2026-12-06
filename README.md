@@ -39,6 +39,12 @@ g++ -std=c++23 -O2 main.cpp -o main
 
 `#include<bits/stdc++.h>`、`using namespace std` 都是现成的，不用再写。C++17 以下编译不过。**只在一个 `.cpp` 里 include**，这个头文件没有包含保护。
 
+
+
+嫌麻烦可以双击install.bat，直接用尖括号
+
+**特别的：** devc++使用内置的硬编码的目录，install.bat双无效，需要手动放进目录（并且5.11附带的编译器不能用c++17）
+
 ## 高精度
 
 数字必须是规范写法，否则报错：

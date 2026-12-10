@@ -18,6 +18,8 @@
 | `cyan_dqe<T>`                                    | 双端队列（两头都能进出）                                     |
 | `c_vector<T>`                                    | 不用给大小的数组，下标越界自动翻倍                           |
 | `dsu<T>`                                         | 并查集，值直接丢进去，不用离散化                             |
+| `Tree<T>`                                        | 树，节点用值表示，自动转成编号                               |
+| `io`                                             | 快读快写对象，当 `cin`/`cout` 用                             |
 
 ## 常见的问题
 
@@ -25,21 +27,24 @@
 
 2. 容器不传最大大小可以自动扩容但是会变慢（1e7次操作慢了2.6倍）且内存峰值会增加，超过传入最大大小会自动扩容
 
+3. 树里同一个值不要 `push` 两次，会覆盖编号，之前连的边就挂了
+
+4. 快读快写和 `cout` 混用要手动 `io.flush()`，不然输出顺序会乱
+
 ## 怎么用
 
-`libmain.hpp` 和 `ansiopen.hpp` 放同一目录，然后：
+`HEAD.hpp`、`ansiopen.hpp`、`FastIO.hpp`、`libmain.hpp`、`Tree.hpp` 放同一目录（`Tree.hpp` 只依赖 `HEAD.hpp`），然后：
 
 ```cpp
 #include"libmain.hpp"
+#include"Tree.hpp"
 ```
 
 ```
 g++ -std=c++23 -O2 main.cpp -o main
 ```
 
-`#include<bits/stdc++.h>`、`using namespace std` 都是现成的，不用再写。C++17 以下编译不过。**只在一个 `.cpp` 里 include**，这个头文件没有包含保护。
-
-
+`#include<bits/stdc++.h>`、`using namespace std` 都是现成的，不用再写。C++17 以下编译不过。**所有头文件都只在一个 `.cpp` 里 include 一次**，它们没有包含保护。
 
 嫌麻烦可以双击install.bat，直接用尖括号
 
@@ -124,6 +129,45 @@ x[5] = 60;      //自动扩容，中间的 x[1]~x[4] 是 0
 - `T` 要能用 `map` 比较、能默认构造。
 - 内存约 `(元素个数 + 16) × 8 字节`，另加一个 `map`。
 
+## Tree
+
+树，节点值直接丢进去，内部自动转成编号，所有可以自动构造的类型都行。
+
+```cpp
+Tree<string> t;
+t.push("root");
+t.push("a");
+t.pushedge("root", "a");     //连一条 root -> a 的边
+for (auto x : t.getson("root"))cout << x;   //a，拿到的是值不是编号
+```
+
+| 方法             | 说明                                           |
+| ---------------- | ---------------------------------------------- |
+| `push(x)`        | 注册一个节点                                   |
+| `pushedge(a, b)` | 连一条 `a -> b` 的边（**单向**，无向树要连两次） |
+| `getson(x)`      | 返回 `x` 的所有儿子（返回的是值）              |
+
+- 节点必须先用 `push` 过，`pushedge` 和 `getson` 遇到没注册的值会打红字、返回空。
+- 同一个值 `push` 两次会覆盖编号，之前连在这个节点上的边就找不回来了。
+- 没有 `clear()`，多组数据要新建一棵。
+- 只有儿子表（邻接表），从儿子找父亲要自己再存一张。
+
+## 快读快写
+
+`io` 是全局对象，直接当 `cin`/`cout` 用：
+
+```cpp
+int n, m;
+io >> n >> m;
+io << n + m << " " << "done" << "\n";
+```
+
+- **输入**：`int`、`long long`、`unsigned`、`char`（跳空白）、`float`、`double`、`string`（按空白切）。
+- **输出**：整数、`char`、`const char*`、`string`；**浮点没有重载**，`io << 3.14` 不报错，但只写进去一个乱码字节，别这么写。
+- 字节全部缓冲，程序结束时自动刷出（析构函数里 `flush`）。
+- 和 `cout` 混用时，输出前先 `io.flush()`，否则 `io` 攒着的内容会排到最后。
+- 只能用在文件/标准输入输出上，`freopen` 之后照样能用。
+
 ## 报错消息
 
 | 消息                                           | 触发                            |
@@ -133,6 +177,7 @@ x[5] = 60;      //自动扩容，中间的 x[1]~x[4] 是 0
 | `cyanlib:Empty container.(in class"cyan_que")` | 空容器上 `pop`、读队头队尾      |
 | `cyanlib:Invalid index.(in class"cyan_dqe")`   | 下标越界或负数                  |
 | `cyanlib:Invalid size.(in class"cyan_dqe")`    | 构造时传了负的容量（按 0 处理） |
+| `cyanlib:The passed-in value (node) does not exist.` | 树里用了没 `push` 过的节点 |
 
 都是红色，括号里是具体函数名或类名。
 
@@ -145,4 +190,4 @@ x[5] = 60;      //自动扩容，中间的 x[1]~x[4] 是 0
 #include"libmain.hpp"
 ```
 
-打开后，库里所有报错（大整数、容器、下标、负容量）打完红字就 `exit(0)`；交题前改回 `0` 或把这行删掉。自己的 `pte` 不受影响。
+打开后，库里所有报错（大整数、容器、下标、负容量、树）打完红字就 `exit(0)`；`pte` 就是库内报错用的那个函数，所以自己调 `pte` 也会退。交题前改回 `0` 或把这行删掉。

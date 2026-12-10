@@ -10,6 +10,7 @@ out/
 *.obj
 *.pdb
 *.ilk
+temp.cpp
 
 # IDE / 编辑器
 .vs/

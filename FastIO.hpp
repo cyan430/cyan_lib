@@ -1,8 +1,8 @@
 //注：本头文件使用AI生成，因为作者实在不会写了
 
 
-#include<bits/stdc++.h>
-using namespace std;
+#include"HEAD.hpp"
+
 
 class FastIO {
     private:

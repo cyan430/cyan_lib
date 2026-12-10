@@ -1,19 +1,10 @@
-#include<bits/stdc++.h>
+#include"HEAD.hpp"
+
 #include"ansiopen.hpp"
 #include"FastIO.hpp"
-using namespace std;
-#define cll long long
-#if defined(__GNUC__)
-    #define cyan_unlikely(x) __builtin_expect(!!(x), 0)
-#else
-    #define cyan_unlikely(x) (x)
-#endif
-#ifndef IF_PRINT_ERROR_EXIT
-    #define IF_PRINT_ERROR_EXIT 0
-#endif
+
 
 //函数声明
-void pte(string s);
 void pte(string s);
 int isnum(string s);
 string hp_add(string a, string b);
@@ -238,12 +229,7 @@ public:
 
 
 //函数实现
-void pte(string s){
-    cout << "\x1b[1;31m" << s << "\x1b[0m\n";
-#if IF_PRINT_ERROR_EXIT
-    exit(0);
-#endif
-}
+
 
 int isnum(string s){
     if(s.empty())return 0;

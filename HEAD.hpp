@@ -15,11 +15,6 @@
 #include<bits/stdc++.h>
 #include"ansiopen.hpp"
 using namespace std;
-void pte(string s){
-    cout << "\x1b[1;31m" << s << "\x1b[0m\n";
-#if IF_PRINT_ERROR_EXIT
-    exit(0);
-#endif
-}
+
 //
 #endif

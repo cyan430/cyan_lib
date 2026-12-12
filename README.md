@@ -18,7 +18,7 @@
 | `cyan_dqe<T>`                                    | 双端队列（两头都能进出）                                     |
 | `c_vector<T>`                                    | 不用给大小的数组，下标越界自动翻倍                           |
 | `dsu<T>`                                         | 并查集，值直接丢进去，不用离散化                             |
-| `Tree<T>`                                        | 树，节点用值表示，自动转成编号                               |
+| `Tree<T>`                                        | 有根树                                                      |
 | `io`                                             | 快读快写对象，当 `cin`/`cout` 用                             |
 
 ## 常见的问题
@@ -94,8 +94,8 @@ cyan_que<int> q(1000005);
 对照 `std`：`push`→`push`，`front`/`top`→`front`/`top`，`pop`→`pop`，`pu_f`/`pu_b`→`push_front`/`push_back`，`po_f`/`po_b`→`pop_front`/`pop_back`，`g_f`/`g_b`→`front`/`back`。
 
 - `front()`、`top()`、`g_f()`、`g_b()`、`[]` 返回的都是引用，能直接改：`q.front() += 1;`
-- 报错的操作会打红字，什么都不做，数据不会被改坏。
-- **空容器上 `pop`、读队头队尾**，**下标越界或负数**，**构造时传负的容量**，都只打红字，不崩、数据也不变。
+- 报错的操作会报错，什么都不做，数据不会被改坏。
+- **空容器上 `pop`、读队头队尾**，**下标越界或负数**，**构造时传负的容量**，都只报错，不崩、数据也不变。
 - `clear()` 保留容量，多组数据可以反复用。
 - 内存约 `(容量 + 16) × sizeof(T)`，`cyan_que<int>` 传 100 万大约 4 MB。
 
@@ -131,26 +131,43 @@ x[5] = 60;      //自动扩容，中间的 x[1]~x[4] 是 0
 
 ## Tree
 
-树，节点值直接丢进去，内部自动转成编号，所有可以自动构造的类型都行。
+有根树，节点值直接丢进去，内部自动转成编号，所有可以默认构造的类型都行。边只能父→子。
 
 ```cpp
-Tree<string> t;
-t.push("root");
-t.push("a");
-t.pushedge("root", "a");     //连一条 root -> a 的边
-for (auto x : t.getson("root"))cout << x;   //a，拿到的是值不是编号
+Tree<int> t;
+for (int i = 1; i <= n; i++)t.push(i);
+for (int i = 2; i <= n; i++)t.pushedge(fa[i], i);   //fa[i] 是 i 的父亲
+t.build(1);                                          //以 1 为根预处理
+
+cout << t.depth(x) << " " << t.subsize(x) << "\n";
+for (int x : t.preorder())cout << x << " ";
 ```
 
-| 方法             | 说明                                           |
-| ---------------- | ---------------------------------------------- |
-| `push(x)`        | 注册一个节点                                   |
-| `pushedge(a, b)` | 连一条 `a -> b` 的边（**单向**，无向树要连两次） |
-| `getson(x)`      | 返回 `x` 的所有儿子（返回的是值）              |
+| 方法             | 说明                                                       |
+| ---------------- | ---------------------------------------------------------- |
+| `push(x)`        | 注册一个节点                                               |
+| `pushedge(a, b)` | 连一条 `a -> b` 的边，`a` 是父亲，`b` 是儿子               |
+| `getson(x)`      | 返回 `x` 的儿子（返回的是值）                              |
+| `build(root)`    | 以 `root` 为根预处理，O(n)，之后 `father/depth/subsize/height/leafcount/dfn/preorder/postorder` 才能用 |
+| `father(x)`      | 父亲；根返回根自己                                         |
+| `depth(x)`       | 深度，根是 0                                               |
+| `subsize(x)`     | 子树大小                                                   |
+| `height()`       | 树高（边数），单点树是 0                                   |
+| `leafcount()`    | 叶子数                                                     |
+| `dfn(x)`         | 先序编号，0 到 n-1；子树区间是 `[dfn(x), dfn(x)+subsize(x)-1]` |
+| `preorder()`     | 先序序列（返回的是值）                                     |
+| `postorder()`    | 后序序列（返回的是值）                                     |
+| `clear()`        | 清空，多组数据可以反复用                                   |
+| `size()`         | 节点数                                                     |
+| `empty()`        | 判空                                                       |
+| `has(x)`         | 有没有注册过这个值                                         |
 
-- 节点必须先用 `push` 过，`pushedge` 和 `getson` 遇到没注册的值会打红字、返回空。
+- 节点必须先用 `push` 过，`pushedge` 和 `getson` 遇到没注册的值会报错。
 - 同一个值 `push` 两次会覆盖编号，之前连在这个节点上的边就找不回来了。
-- 没有 `clear()`，多组数据要新建一棵。
-- 只有儿子表（邻接表），从儿子找父亲要自己再存一张。
+- `build` 之后又 `push` 或 `pushedge`，之前的预处理就失效了，查询会报错，要重新 `build`。
+- `build` 会检查三种情况：根没注册、一个点有两个父亲或有环、从根走不到全部点；都是报错，不崩。
+- 没 `build` 就查 `father/depth/subsize/height/leafcount/dfn/preorder/postorder`，报错。
+- `Tree` 只表示有根树，边只能父→子；无向、带权的图以后用图类。
 
 ## 快读快写
 
@@ -177,13 +194,16 @@ io << n + m << " " << "done" << "\n";
 | `cyanlib:Empty container.(in class"cyan_que")` | 空容器上 `pop`、读队头队尾      |
 | `cyanlib:Invalid index.(in class"cyan_dqe")`   | 下标越界或负数                  |
 | `cyanlib:Invalid size.(in class"cyan_dqe")`    | 构造时传了负的容量（按 0 处理） |
-| `cyanlib:The passed-in value (node) does not exist.` | 树里用了没 `push` 过的节点 |
+| `cyanlib:The passed-in value (node) does not exist.` | 树里用了没 `push` 过的节点（`pushedge`、`getson`、`build` 的根、各查询） |
+| `cyanlib:The tree has not been built.` | 没 `build` 就查父亲、深度、子树、遍历等 |
+| `cyanlib:The input is not a tree (multiple parents or cycle).` | 一个点有两个父亲，或者有环 |
+| `cyanlib:The input is not a tree (disconnected).` | 从 `build` 的根走不到全部点 |
 
 都是红色，括号里是具体函数名或类名。
 
 ## 报错后要不要退出
 
-默认只打红字、接着跑。想让第一次报错就停下来（本地调试用），在 `#include"libmain.hpp"` **之前**加一行：
+默认只输出红色报错信息、接着跑。想让第一次报错就停下来（本地调试用），在 `#include"libmain.hpp"` **之前**加一行：
 
 ```cpp
 #define IF_PRINT_ERROR_EXIT 1

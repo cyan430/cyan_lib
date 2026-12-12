@@ -1,5 +1,6 @@
 AGENTS.md
 /rlb
+newREADME.md
 
 # 编译产物 / 临时目录
 tmp/
@@ -11,6 +12,7 @@ out/
 *.pdb
 *.ilk
 temp.cpp
+releases/
 
 # IDE / 编辑器
 .vs/

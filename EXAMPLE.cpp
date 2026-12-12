@@ -1,3 +1,5 @@
+//注意这里是AI生成，作者怎么可能给你写这么长的东西
+
 //cyanlib 例子：每个接口都用一遍，注释里写的是期望输出
 //编译：g++ -std=c++17 -O2 EXAMPLE.cpp -o EXAMPLE
 //运行：EXAMPLE.exe

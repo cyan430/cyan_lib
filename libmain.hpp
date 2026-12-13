@@ -3,6 +3,10 @@
 #include"ansiopen.hpp"
 #include"FastIO.hpp"
 
+#ifndef ANSI_COLOR
+#define ANSI_COLOR ff4d4a
+#endif
+
 
 //函数声明
 void pte(string s);
@@ -230,6 +234,30 @@ public:
 
 //函数实现
 
+
+int ran(int lo, int hi) {
+    static thread_local std::mt19937 gen{std::random_device{}()};
+    std::uniform_int_distribution<int> dist(lo, hi);
+    return dist(gen);
+}
+
+void pte(string s) {
+    #if __cplusplus < 202002L
+        cout << "\x1b[1;31m" << s << "\033[0m\n";
+    #else
+        if constexpr (ansi_color_is_676767()){
+            for (unsigned char c : s){
+                cout << "\033[38;2;" << ran(0,255) << ';' << ran(0,255) << ';' << ran(0,255) << 'm' << char(c);
+            }
+            cout << ANSI_RESET << '\n';
+        }else{
+            cout << ANSI_FG_COLOR << s << ANSI_RESET << '\n';
+        }
+    #endif
+#if IF_PRINT_ERROR_EXIT
+    exit(6767001);
+#endif
+}
 
 int isnum(string s){
     if(s.empty())return 0;
